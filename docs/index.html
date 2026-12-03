@@ -13,8 +13,8 @@
      Merriweather Bold / Heavy Italic for headings, Lato Light / Regular for text (fonts/). */
   :root {
     --bg: #101216; --panel: #181b21; --well: #13161b; --line: #2a2f38; --text: #e6e8ec;
-    --muted: #8d95a3; --accent: #5ec8a8; --accent-ink: #06231b; --danger: #e5645a; --warn: #e8b04a;
-    --pink: #e0609f; --gold: #e8b04a;
+    --muted: #8d95a3; --accent: #b9c0d9; --accent-ink: #003976; --danger: #e5645a; --warn: #e8b04a;
+    --accent-2: #6e80ad; --navy: #003976; --gold: #e8b04a; /* JIC logo blues; gold marks crossovers/foci */
     --ctl: #22262e; --ctl-hover: #282d37;
     --head: "Merriweather", Georgia, "Times New Roman", serif;
     --body: "Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -60,7 +60,7 @@
     font: inherit; color: var(--text); background: var(--ctl); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; min-width: 0;
   }
   input[type=number] { padding: 3px 5px; font-variant-numeric: tabular-nums; width: 100%; }
-  input[type=number].changed { border-color: rgba(94, 200, 168, .55); }
+  input[type=number].changed { border-color: rgba(185, 192, 217, .6); }
   select { width: 100%; }
   button, a.btn { cursor: pointer; white-space: nowrap; }
   a.btn { display: inline-block; font-size: 12px; color: var(--text); background: var(--ctl); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; }
@@ -181,7 +181,7 @@
         <div class="plot-head"><h3>Kymograph</h3><span class="note">HEI10 at each RI (strip width) and on the SC (shading) over time</span>
           <select id="kymoTime" title="Time axis scale"><option value="sqrt">√ time axis</option><option value="lin">Linear time axis</option></select></div>
         <canvas id="cvKymo"></canvas>
-        <div class="legend"><span style="--c:var(--gold)">Crossover</span><span style="--c:#b9c6d3">Other RIs</span><span style="--c:rgba(94,200,168,.45)">HEI10 on SC</span></div>
+        <div class="legend"><span style="--c:var(--gold)">Crossover</span><span style="--c:#b9c6d3">Other RIs</span><span style="--c:rgba(110,128,173,.75)">HEI10 on SC</span></div>
       </div>
       <div class="plot">
         <div class="plot-head"><h3>Final HEI10 at each RI</h3><span class="note" id="finalNote"></span></div>

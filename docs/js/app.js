@@ -285,12 +285,12 @@
     lo = Math.max(lo, hi * 1e-3);
     const c = document.createElement('canvas'); c.width = cols; c.height = rows;
     const ctx = c.getContext('2d'), img = ctx.createImageData(cols, rows);
-    const bg = [19, 22, 27], ac = [94, 200, 168];
+    const bg = [19, 22, 27], ac = [110, 128, 173];
     const span = Math.log(hi / lo) || 1;
     for (let k = 0; k < rows; k++) for (let i = 0; i < cols; i++) {
       const v = r.sc[k][i];
       const q = v > lo ? Math.min(1, Math.log(v / lo) / span) : 0;
-      const a = 0.04 + 0.42 * q, o = 4 * (k * cols + i);
+      const a = 0.05 + 0.6 * q, o = 4 * (k * cols + i);
       img.data[o] = bg[0] + (ac[0] - bg[0]) * a; img.data[o + 1] = bg[1] + (ac[1] - bg[1]) * a;
       img.data[o + 2] = bg[2] + (ac[2] - bg[2]) * a; img.data[o + 3] = 255;
     }
@@ -351,9 +351,9 @@
     let mx = 0; for (const v of r.final) mx = Math.max(mx, v);
     const f = P.frame(ctx, w, h, { x: [0, r.L], y: [0, mx * 1.12], xlabel: 'Position along SC (µm)', ylabel: 'HEI10 at RI (a.u.)' });
     const thr = r.params.co_frac * mx;
-    ctx.setLineDash([4, 4]); ctx.strokeStyle = COL.pink; ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = COL.accent2; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(f.box.l, f.Y(thr)); ctx.lineTo(f.box.r, f.Y(thr)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = COL.pink; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = COL.accent2; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
     ctx.fillText('CO threshold', f.box.r - 2, f.Y(thr) - 2);
     for (let j = 0; j < r.N; j++) {
       const x = f.X(r.x[j]), y = f.Y(r.final[j]), co = r.cosSet.has(j);
@@ -530,7 +530,7 @@
       const hd = new Array(nb).fill(0); for (const v of d) hd[Math.min(nb - 1, Math.floor(v / bw))]++;
       const mean = d.reduce((a, b) => a + b, 0) / d.length;
       P.bars($('#cvDist'), hd.map((c, i) => ({ x0: i * bw, x1: (i + 1) * bw, y: c / d.length })), {
-        x: [0, nb * bw], xlabel: `Distance (µm), mean ${f1(mean)} µm, ${d.length.toLocaleString()} pairs`, ylabel: 'Fraction of CO pairs', color: COL.pink,
+        x: [0, nb * bw], xlabel: `Distance (µm), mean ${f1(mean)} µm, ${d.length.toLocaleString()} pairs`, ylabel: 'Fraction of CO pairs', color: COL.accent2,
       });
     } else P.message($('#cvDist'), 'No bivalents with two or more crossovers yet');
 
