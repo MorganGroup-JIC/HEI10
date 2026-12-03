@@ -1,3 +1,23 @@
+# HEI10 coarsening model
+
+Code for Morgan, Fozard et al. (2021) *Diffusion-mediated HEI10 coarsening can explain meiotic crossover positioning in Arabidopsis*, Nature Communications, <https://doi.org/10.1038/s41467-021-24827-w>.
+
+This is the Morgan Group's fork of [jfozard/HEI10](https://github.com/jfozard/HEI10). It adds a browser version of the simulation.
+
+## Run it in your browser: HEI10Sim
+
+**<https://morgangroup-jic.github.io/HEI10/>**
+
+HEI10Sim runs the model from `simulation/new_sim.jl` in the browser, with nothing to install:
+
+- **Single bivalent:** a kymograph of HEI10 at each recombination intermediate (RI) and along the SC, the final HEI10 levels with the crossovers called, and every RI's HEI10 over time.
+- **Many bivalents:** simulate hundreds of bivalents, or whole cells (chromosomes 1–5), in parallel. Shows crossover-number and position histograms, crossover spacing, and crossovers vs SC length. Results export as CSV.
+- **Presets** for wild type, HEI10 over- and under-expressers, female meiosis and the end-loading variants. Every model parameter can be edited.
+
+The code is in [`docs/`](docs/). `docs/js/model.js` is the model and solver: a JavaScript port of `new_sim.jl` using an L-stable Rosenbrock method (ROS2) with a linear solve tailored to the system's structure. From the same starting state it agrees with SciPy's Radau solver to within 0.005% and calls the same crossovers. Its random numbers differ from Julia's, so individual seeds do not match the Julia runs, but the statistics do (about 10 crossovers per wild-type cell). The page is published with GitHub Pages from the `docs/` folder.
+
+The original instructions for running the Julia and Python code follow.
+
 ## Installation instructions for Ubuntu 20.04.1LTS ( Linux 5.4.0-53-generic )
 
 (Installation has only been tested on this system; Ryzen 3600 with 32GB )

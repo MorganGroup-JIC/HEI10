@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEI10Sim · HEI10 coarsening model</title>
+<meta name="description" content="Run the HEI10 coarsening model of meiotic crossover positioning (Morgan, Fozard et al. 2021) in your browser.">
+<meta name="theme-color" content="#101216">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+  /* Colours, type and controls follow SynaptoSnap (MorganGroup-JIC/SynaptoSnap). */
+  :root {
+    --bg: #101216; --panel: #181b21; --well: #13161b; --line: #2a2f38; --text: #e6e8ec;
+    --muted: #8d95a3; --accent: #5ec8a8; --accent-ink: #06231b; --danger: #e5645a; --warn: #e8b04a;
+    --pink: #e0609f; --gold: #e8b04a;
+    --ctl: #22262e; --ctl-hover: #282d37;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  html { color-scheme: dark; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 13px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: 46px minmax(0, 1fr) 28px;
+    grid-template-areas: "top top" "left main" "status status";
+    overflow: hidden;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header#top { grid-area: top; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
+  .brand { font-weight: 600; font-size: 15px; letter-spacing: .02em; margin-right: 6px; white-space: nowrap; display: flex; align-items: center; }
+  .brand b { color: var(--accent); font-weight: 600; }
+  .brand-icon { width: 24px; height: 24px; margin-right: 7px; }
+  .sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; flex: none; }
+  .spacer { flex: 1; }
+  .subtitle { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .toplinks { display: flex; gap: 6px; flex: none; }
+
+  aside#left { grid-area: left; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 10px 14px 24px; min-height: 0; }
+  main#main { grid-area: main; overflow-y: auto; min-height: 0; min-width: 0; }
+  footer#status { grid-area: status; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--panel); border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  #statusText { flex: none; }
+  #statusText.err { color: var(--danger); }
+  #hoverInfo { color: var(--text); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
+
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 16px 0 8px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  aside h2:first-child { margin-top: 4px; border-top: none; padding-top: 0; }
+  .row2 { display: grid; grid-template-columns: 128px 1fr; gap: 8px; align-items: center; margin: 6px 0; }
+  .row2 > label { color: var(--muted); font-size: 12px; }
+  .row2 > label i { color: var(--text); font-style: italic; font-family: Georgia, "Times New Roman", serif; font-size: 13px; margin-left: 2px; }
+  .inp { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .unit { color: var(--muted); font-size: 11px; min-width: 34px; }
+  select, button, input[type=number], input[type=text] {
+    font: inherit; color: var(--text); background: var(--ctl); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; min-width: 0;
+  }
+  input[type=number] { padding: 3px 5px; font-variant-numeric: tabular-nums; width: 100%; }
+  input[type=number].changed { border-color: rgba(94, 200, 168, .55); }
+  select { width: 100%; }
+  button, a.btn { cursor: pointer; white-space: nowrap; }
+  a.btn { display: inline-block; font-size: 12px; color: var(--text); background: var(--ctl); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; }
+  a.btn:hover { text-decoration: none; border-color: #47505f; background: var(--ctl-hover); }
+  button:hover:not(:disabled) { border-color: #47505f; background: var(--ctl-hover); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+  button.wide { width: 100%; margin: 8px 0 4px; padding: 6px; }
+  p.desc { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
+
+  .tabs { display: flex; gap: 18px; padding: 0 18px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  .tabs button { border: none; border-radius: 0; background: transparent; padding: 11px 4px 9px; color: var(--muted); border-bottom: 2px solid transparent; font-weight: 600; }
+  .tabs button:hover:not(:disabled) { background: transparent; color: var(--text); }
+  .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .pane { padding: 14px 18px 28px; }
+  .pane[hidden] { display: none; }
+
+  .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .toolbar label { color: var(--muted); font-size: 12px; }
+  .toolbar input[type=number] { width: 84px; }
+  .toolbar select { width: auto; }
+  .progress { flex: 1 1 160px; max-width: 320px; height: 6px; background: var(--ctl); border-radius: 3px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+  .progress[hidden] { display: none; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+  .stat .k { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat .s { color: var(--muted); font-size: 11.5px; }
+  .stat .v.small { font-size: 14px; padding: 4px 0 2px; white-space: pre; }
+  .stat { min-width: 0; }
+
+  .plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+  .plot { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 8px; min-width: 0; }
+  .plot.full { grid-column: 1 / -1; }
+  .plot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .plot-head h3 { margin: 0; font-size: 12.5px; font-weight: 600; }
+  .plot-head .note { color: var(--muted); font-size: 11.5px; }
+  .plot-head select { width: auto; padding: 2px 6px; font-size: 12px; margin-left: auto; }
+  .plot canvas { display: block; width: 100%; height: 240px; }
+  .plot.tall canvas { height: 340px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+  .empty { color: var(--muted); text-align: center; padding: 60px 20px; border: 1px dashed var(--line); border-radius: 8px; }
+
+  .about { max-width: 760px; font-size: 14px; line-height: 1.6; }
+  .about h3 { font-size: 15px; margin: 22px 0 6px; }
+  .about p, .about li { color: #c9ced6; }
+  .eq { background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 2; overflow-x: auto; white-space: nowrap; }
+  .about table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .about th, .about td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  .about th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  .about td i { font-family: Georgia, serif; }
+
+  @media (max-width: 820px) {
+    html, body { height: auto; }
+    body { display: flex; flex-direction: column; overflow: auto; }
+    header#top { height: 46px; flex: none; position: sticky; top: 0; z-index: 5; }
+    .subtitle, header#top .sep, footer#status > span:last-child { display: none; }
+    main#main { order: 1; overflow: visible; }
+    aside#left { order: 2; border-right: none; border-top: 1px solid var(--line); overflow: visible; }
+    footer#status { order: 3; }
+    aside#left::before { content: "Parameters"; display: block; font-size: 15px; font-weight: 600; margin: 4px 0 10px; }
+    footer#status { height: 28px; position: sticky; bottom: 0; }
+    .tabs { padding: 0 12px; top: 46px; overflow-x: auto; }
+    .pane { padding: 12px; }
+    .plots { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .toplinks a:not(.keep) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="brand"><img class="brand-icon" src="icon.svg" alt="">HEI10<b>Sim</b></div>
+  <span class="sep"></span>
+  <span class="subtitle">HEI10 coarsening model of meiotic crossover positioning</span>
+  <span class="spacer"></span>
+  <div class="toplinks">
+    <a class="btn" href="https://doi.org/10.1038/s41467-021-24827-w">Paper</a>
+    <a class="btn" href="https://github.com/MorganGroup-JIC/HEI10">Source</a>
+    <a class="btn keep" href="https://morgangroup-jic.github.io/">Morgan Group</a>
+  </div>
+</header>
+
+<aside id="left">
+  <h2>Scenario</h2>
+  <div class="row2"><label for="preset">Preset</label><select id="preset"></select></div>
+  <div class="row2"><label for="chrom">Chromosome</label><select id="chrom"></select></div>
+  <div id="params"></div>
+  <button class="wide" id="btnReset">Reset all to defaults</button>
+  <p class="desc">Defaults are the paper's wild-type values. Hover a name for details.</p>
+</aside>
+
+<main id="main">
+  <nav class="tabs">
+    <button data-tab="single" class="on">Single bivalent</button>
+    <button data-tab="batch">Many bivalents</button>
+    <button data-tab="about">About the model</button>
+  </nav>
+
+  <section class="pane" id="pane-single">
+    <div class="toolbar">
+      <label for="seed">Seed</label><input type="number" id="seed" value="1" min="1" step="1">
+      <button id="btnRandSeed" title="Pick a random seed">Random</button>
+      <button class="primary" id="btnRun">Run simulation</button>
+      <span class="spacer"></span>
+      <button id="btnExportSingle" disabled>Export CSV</button>
+    </div>
+    <div class="cards" id="singleCards"></div>
+    <div class="plots" id="singlePlots">
+      <div class="plot full tall">
+        <div class="plot-head"><h3>Kymograph</h3><span class="note">HEI10 at each RI (strip width) and on the SC (shading) over time</span>
+          <select id="kymoTime" title="Time axis scale"><option value="sqrt">√ time axis</option><option value="lin">Linear time axis</option></select></div>
+        <canvas id="cvKymo"></canvas>
+        <div class="legend"><span style="--c:var(--gold)">Crossover</span><span style="--c:#b9c6d3">Other RIs</span><span style="--c:rgba(94,200,168,.45)">HEI10 on SC</span></div>
+      </div>
+      <div class="plot">
+        <div class="plot-head"><h3>Final HEI10 at each RI</h3><span class="note" id="finalNote"></span></div>
+        <canvas id="cvFinal"></canvas>
+      </div>
+      <div class="plot">
+        <div class="plot-head"><h3>HEI10 at RIs over time</h3>
+          <select id="tcScale" title="y-axis scale"><option value="log">Log scale</option><option value="lin">Linear scale</option></select></div>
+        <canvas id="cvTime"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-batch" hidden>
+    <div class="toolbar">
+      <label for="batchUnit">Simulate</label>
+      <select id="batchUnit">
+        <option value="bivalent">bivalents of the chosen chromosome</option>
+        <option value="cell">whole cells (chromosomes 1–5)</option>
+      </select>
+      <label for="batchN">Number</label><input type="number" id="batchN" value="200" min="1" max="20000" step="1">
+      <label for="batchSeed">First seed</label><input type="number" id="batchSeed" value="1" min="1" step="1">
+      <button class="primary" id="btnBatch">Run</button>
+      <button id="btnCancel" disabled>Cancel</button>
+      <div class="progress" id="progress" hidden><div></div></div>
+      <span class="spacer"></span>
+      <button id="btnExportBatch" disabled>Export CSV</button>
+    </div>
+    <div class="cards" id="batchCards"></div>
+    <div class="plots" id="batchPlots">
+      <div class="plot">
+        <div class="plot-head"><h3 id="hNumTitle">Crossovers per bivalent</h3></div>
+        <canvas id="cvNum"></canvas>
+      </div>
+      <div class="plot">
+        <div class="plot-head"><h3>Crossover positions</h3>
+          <select id="posFilter" title="Which bivalents to include">
+            <option value="all">All bivalents</option><option value="1">Bivalents with 1 CO</option>
+            <option value="2">Bivalents with 2 COs</option><option value="3">Bivalents with 3+ COs</option>
+          </select></div>
+        <canvas id="cvPos"></canvas>
+      </div>
+      <div class="plot">
+        <div class="plot-head"><h3>Distance between adjacent crossovers</h3></div>
+        <canvas id="cvDist"></canvas>
+      </div>
+      <div class="plot">
+        <div class="plot-head"><h3>Crossovers vs SC length</h3><span class="note">mean per 2 µm bin, ± s.d.</span></div>
+        <canvas id="cvLen"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane about" id="pane-about" hidden>
+    <p>This tool runs the HEI10 coarsening model from
+      <a href="https://doi.org/10.1038/s41467-021-24827-w">Morgan, Fozard, Hartley, Henderson, Bomblies &amp; Howard (2021) <i>Diffusion-mediated HEI10 coarsening can explain meiotic crossover positioning in Arabidopsis</i>, Nature Communications</a>,
+      in your browser. It is a JavaScript port of the authors' Julia simulation (<code>simulation/new_sim.jl</code> in this repository). Nothing is uploaded; every simulation runs on your computer.</p>
+
+    <h3>The model</h3>
+    <p>HEI10 diffuses along the synaptonemal complex (SC) of a bivalent of length <i>L</i>, with concentration <i>c</i>(<i>x</i>, <i>t</i>). It is absorbed by, and escapes from, <i>N</i> recombination intermediates (RIs) at random positions <i>x<sub>j</sub></i>, each holding an amount <i>C<sub>j</sub></i>(<i>t</i>):</p>
+    <div class="eq">
+      ∂<i>c</i>/∂<i>t</i> = <i>D</i><sub>c</sub> ∂²<i>c</i>/∂<i>x</i>² − Σ<sub><i>j</i></sub> δ(<i>x</i> − <i>x<sub>j</sub></i>) [ <i>α c</i>(<i>x<sub>j</sub></i>) − <i>β C<sub>j</sub></i> / (1 + (<i>C<sub>j</sub></i>/<i>K</i><sub>C</sub>)<sup><i>γ</i></sup>) ]<br>
+      d<i>C<sub>j</sub></i>/d<i>t</i> = <i>α c</i>(<i>x<sub>j</sub></i>) − <i>β C<sub>j</sub></i> / (1 + (<i>C<sub>j</sub></i>/<i>K</i><sub>C</sub>)<sup><i>γ</i></sup>)
+    </div>
+    <p>Because escape saturates for RIs holding a lot of HEI10, large foci grow at the expense of small ones (coarsening). After about 10 hours a few RIs hold most of the HEI10; these are the crossovers.</p>
+
+    <h3>How each run is set up</h3>
+    <ul>
+      <li>SC length is drawn from a normal distribution (mean <i>L</i>, s.d. <i>L</i><sub>s</sub>, clipped at ±3 s.d.). The number of RIs is <i>N</i> = round(<i>ρL</i>), placed uniformly at random.</li>
+      <li>The SC starts with uniform HEI10 <i>c</i><sub>0</sub>. Each RI starts with an amount drawn from a normal distribution (mean <i>C</i><sub>0</sub>, s.d. <i>σ</i>, truncated at ±3 s.d. and at 0).</li>
+      <li>RIs within a fraction <i>x</i><sub>e</sub> of either SC end get extra HEI10: up to <i>f</i><sub>e</sub> times more at the very end, falling linearly (or exponentially) to 1.</li>
+      <li>The <b>HEI10 dosage</b> factor multiplies <i>c</i><sub>0</sub>, <i>C</i><sub>0</sub> and <i>σ</i>. The paper used 4.5 for the over-expresser (OX) and 0.6 for the under-expresser (UX). The <b>length factor</b> scales SC lengths; the paper used 0.6 for female meiosis.</li>
+      <li>A crossover is called at every RI holding at least 40% of the largest amount on that SC, as in the paper's analysis (<code>plotting/julia_plots.py</code>). If every RI passes, none is called.</li>
+    </ul>
+
+    <h3>Default parameters (wild type)</h3>
+    <table>
+      <tr><th>Symbol</th><th>Meaning</th><th>Value</th></tr>
+      <tr><td><i>L</i>, <i>L</i><sub>s</sub></td><td>SC length mean and s.d., chromosomes 1–5</td><td>37.5, 40.4, 45.7, 53.8, 59.8 µm; s.d. 4.9–7.2 µm</td></tr>
+      <tr><td><i>ρ</i></td><td>RI density</td><td>0.5 µm⁻¹</td></tr>
+      <tr><td><i>c</i><sub>0</sub></td><td>Initial HEI10 on the SC</td><td>1.2 a.u.</td></tr>
+      <tr><td><i>C</i><sub>0</sub>, <i>σ</i></td><td>Initial HEI10 at RIs: mean, s.d.</td><td>6.8, 2.2 a.u.</td></tr>
+      <tr><td><i>f</i><sub>e</sub>, <i>x</i><sub>e</sub></td><td>Extra RI loading at SC ends, end-region length</td><td>2, 0.1</td></tr>
+      <tr><td><i>D</i><sub>c</sub></td><td>HEI10 diffusion coefficient on the SC</td><td>1.1 µm² s⁻¹</td></tr>
+      <tr><td><i>α</i></td><td>RI absorption rate</td><td>2.1 µm s⁻¹</td></tr>
+      <tr><td><i>β</i></td><td>RI escape rate</td><td>0.5 s⁻¹</td></tr>
+      <tr><td><i>K</i><sub>C</sub>, <i>γ</i></td><td>Escape threshold and Hill coefficient</td><td>1 a.u., 1.25</td></tr>
+      <tr><td><i>T</i></td><td>Simulated time</td><td>10 h (36,000 s)</td></tr>
+    </table>
+
+    <h3>Numerics and how this differs from the Julia code</h3>
+    <ul>
+      <li>The SC is split into <i>M</i> compartments (the paper used 2,000; the default here is 1,000, which calls the same crossovers and is twice as fast).</li>
+      <li>The equations are solved with ROS2, an L-stable second-order Rosenbrock method with adaptive steps, instead of Rodas5. Total HEI10 is conserved to machine precision. Checked against SciPy's Radau solver from the same starting state, final RI amounts agree to within 0.005% and the same crossovers are called.</li>
+      <li>Random numbers come from a different generator, so seed <i>n</i> here does not give the same bivalent as seed <i>n</i> in Julia. Results agree statistically: about 10 crossovers per wild-type cell.</li>
+      <li>Not ported: the centromere RI-density variant (<code>new_sim_centromeres.jl</code>) and the alternative escape function (<code>new_sim_escape.jl</code>).</li>
+    </ul>
+
+    <h3>Credits</h3>
+    <p>Model and original simulation code: John Fozard, Chris Morgan, Martin Howard and colleagues (<a href="https://github.com/jfozard/HEI10">jfozard/HEI10</a>, MIT licence). Browser version: Morgan Group, John Innes Centre.</p>
+  </section>
+</main>
+
+<footer id="status">
+  <span id="statusText">Ready</span>
+  <span id="hoverInfo"></span>
+  <span>Runs locally in your browser</span>
+</footer>
+
+<script src="js/model.js"></script>
+<script src="js/plots.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

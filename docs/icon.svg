@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>HEI10Sim</title>
+  <!-- Same frame and palette as the SynaptoSnap icon: HEI10 foci coarsening along an SC. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#252b35"/>
+      <stop offset="1" stop-color="#101216"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#bg)"/>
+  <rect x="9" y="9" width="238" height="238" rx="53" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="2"/>
+  <path d="M44 184 C96 184 160 72 212 72" fill="none" stroke="#5ec8a8" stroke-opacity=".16" stroke-width="56" stroke-linecap="round"/>
+  <path d="M44 184 C96 184 160 72 212 72" fill="none" stroke="#5ec8a8" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="128" cy="128" r="11" fill="#dbe5ee"/>
+  <circle cx="58" cy="184" r="11" fill="#dbe5ee"/>
+  <circle cx="92" cy="172" r="30" fill="#e8b04a"/>
+  <circle cx="178" cy="80" r="30" fill="#e8b04a"/>
+</svg>
