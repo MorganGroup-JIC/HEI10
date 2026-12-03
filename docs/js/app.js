@@ -620,5 +620,7 @@
   let tab = 'single';
   try { tab = localStorage.getItem('hei10sim.tab') || 'single'; } catch (e) { /* storage unavailable */ }
   showTab(['single', 'batch', 'about'].includes(tab) ? tab : 'single');
+  // Canvas text uses the web fonts: redraw once they have loaded.
+  if (document.fonts) document.fonts.ready.then(redraw);
   runSingle();
 })();
