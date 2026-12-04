@@ -13,9 +13,9 @@
      Merriweather Bold / Heavy Italic for headings, Lato Light / Regular for text (fonts/). */
   :root {
     --bg: #101216; --panel: #181b21; --well: #13161b; --line: #2a2f38; --text: #e6e8ec;
-    --muted: #8d95a3; --accent: #77c3b9; --accent-ink: #101216; --danger: #ec585b; --warn: #debb1d;
-    --accent-2: #6982a7; --gold: #debb1d; --coral: #ec585b; --sage: #70a585; --grey: #4d555b;
-    /* JIC palette: Pantone 563 teal, 5415 slate, 117 gold (crossovers/foci), 710 coral, 556 sage, 432 grey */
+    --muted: #8d95a3; --accent: #6982a7; --accent-ink: #ffffff; --danger: #ec585b; --warn: #debb1d;
+    --gold: #debb1d; --coral: #ec585b; --sage: #70a585; --teal: #77c3b9; --grey: #4d555b;
+    /* JIC palette: Pantone 5415 steel blue (accent), 117 gold (crossovers/foci), 710 coral, 556 sage, 563 teal, 432 grey */
     --ctl: #22262e; --ctl-hover: #282d37;
     --head: "Merriweather", Georgia, "Times New Roman", serif;
     --body: "Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -61,7 +61,7 @@
     font: inherit; color: var(--text); background: var(--ctl); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; min-width: 0;
   }
   input[type=number] { padding: 3px 5px; font-variant-numeric: tabular-nums; width: 100%; }
-  input[type=number].changed { border-color: rgba(119, 195, 185, .55); }
+  input[type=number].changed { border-color: rgba(105, 130, 167, .8); }
   select { width: 100%; }
   button, a.btn { cursor: pointer; white-space: nowrap; }
   a.btn { display: inline-block; font-size: 12px; color: var(--text); background: var(--ctl); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; }
